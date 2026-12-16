@@ -12,6 +12,11 @@
         <item name="colorOnTertiaryContainer">@color/on_tertiary_container</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_variant</item>
+        <item name="colorSecondary">@color/primary</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorOnTertiary">@color/surface</item>
         <item name="colorSurfaceVariant">@color/surface_variant</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
@@ -29,6 +34,11 @@
     </style>
     <style name="ThemeOverlay.OplusBand.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorPrimary">@color/primary</item>
+        <item name="android:windowAnimationStyle">@style/Animation.OplusBand.Dialog</item>
+    </style>
+    <style name="Animation.OplusBand.Dialog" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/bridge_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/bridge_fade_out</item>
     </style>
     <style name="Theme.OplusBand.Tile" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowIsTranslucent">true</item>

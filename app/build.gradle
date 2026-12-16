@@ -4,15 +4,16 @@ plugins {
 }
 
 android {
-    namespace 'io.github.kylemourn.mibandoplusbridge'
+    namespace 'io.github.miam1ku.mibandoplusbridge'
     compileSdk 37
     buildToolsVersion '36.0.0'
     defaultConfig {
-        applicationId 'io.github.kylemourn.mibandoplusbridge.independent'
+        applicationId 'io.github.kylemourn.mibandoplusbridge'
         minSdk 36
         targetSdk 36
-        versionCode 252
-        versionName '2.1.0-independent'
+        versionCode 253
+        versionName '2.2.0'
+        testInstrumentationRunner 'io.github.miam1ku.mibandoplusbridge.AlarmRoundTripInstrumentation'
         // LSPosed auto hot reload only fires when the installed versionCode changes.
         // For a dev loop: ./gradlew :app:assembleDebug -PhotReloadVersionCode=<higher number>
         if (project.hasProperty('hotReloadVersionCode')) {
@@ -37,24 +38,10 @@ android {
     }
     buildTypes {
         debug {
-            // A local debug build signs with the standard debug keystore so it can be installed.
-            signingConfig keyPath != null ? signingConfigs.projectKey : signingConfigs.debug
         }
         release {
             signingConfig keyPath != null ? signingConfigs.projectKey : null
             minifyEnabled false
-        }
-    }
-}
-
-tasks.configureEach {
-    if (name == 'packageDebug' || name == 'packageRelease') {
-        doFirst {
-            if (!System.getenv('OPLUSBAND_KEYSTORE')) return
-            ['OPLUSBAND_KEYSTORE', 'OPLUSBAND_STORE_PASSWORD', 'OPLUSBAND_KEY_ALIAS',
-             'OPLUSBAND_KEY_PASSWORD'].each {
-                if (!System.getenv(it)) throw new GradleException("Missing signing environment: ${it}")
-            }
         }
     }
 }
@@ -72,9 +59,13 @@ dependencies {
     compileOnly 'io.github.libxposed:api:102.0.0'
     implementation 'com.google.protobuf:protobuf-javalite:4.32.0'
     implementation 'org.bouncycastle:bcprov-jdk18on:1.81'
+    implementation 'org.apache.commons:commons-compress:1.27.1'
     implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.google.android.material:material:1.14.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'io.github.libxposed:api:102.0.0'
     testImplementation 'org.json:json:20250517'
+    // Keep the standalone instrumentation classpath on the host app's cached AndroidX/Kotlin line.
+    androidTestImplementation 'androidx.core:core-ktx:1.16.0'
+    androidTestImplementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
 }

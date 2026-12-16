@@ -1,72 +1,46 @@
-# 小米手环桥接 · 独立版
+# 小米手环桥接
 
-把小米手环直接接到手机上，**不需要 OPPO 健康**。
+<img src="icon.png" width="96" alt="小米手环桥接">
 
-- 不依赖 `com.heytap.health`：本版不注入健康进程、不写健康数据库。手环数据存在本机，用应用自己的页面查看。
-- 可选接入 ColorOS「设备空间」：装了 `com.heytap.mydevices` 就多一张手环卡片；不装也能用应用内页面。
-- 直接连手环：SPP V2、SPP V1（8 Pro）、纯 BLE（fe95）三套连接方式，按导入时采集的 profile 选择。
-- 功能：连接与电量、步数 / 心率 / 睡眠 / 静息心率 / 步行平均心率、历史同步与日汇总核对、天气同步、通知转发、来电提醒、手机闹钟镜像到手环并支持手环回控、音乐控制、入睡后暂停播放、查找手机。
+用 Android 手机连接已绑定的小米手环：查看连接和电量、同步健康记录，并把手机通知和来电提示转到手环。在兼容的设备上，还可选用 ColorOS 设备空间或 OPPO 健康联动。
 
-包名 `io.github.kylemourn.mibandoplusbridge`（applicationId `…independent`），可与上游原版同时安装，数据互不影响。
+[下载正式版](https://github.com/KyleMourn/Miband-OPlusBridge_independent/releases/latest) · 社区项目，非小米、一加或 OPPO 官方应用。
 
-## 仓库
+## 使用前先看
 
-https://github.com/KyleMourn/Miband-OPlusBridge_independent
+- **系统**：Android 16 或更新版本。不同手机系统、手环固件和型号支持的功能不同。
+- **手环**：面向已绑定设备，不替代官方应用完成出厂设备的初次绑定。一加 15＋小米手环 10 陶瓷版有既往真机记录；这不代表本版已覆盖所有设备和功能。
+- **从旧版换到新版**：新版包名为 `io.github.kylemourn.mibandoplusbridge`，不会覆盖之前的独立版，也不会自动迁移绑定、设置或数据。先保留旧版，但不要让两版同时连接同一只手环；在新版重新导入并验证连接后再决定是否卸载旧版。
 
-## 与上游的关系
+## 开始使用
 
-本项目由 [MiaM1ku/Miband-OPlusBridge](https://github.com/MiaM1ku/Miband-OPlusBridge) 二次开发，许可证同为 AGPL-3.0-or-later。
+1. 从 GitHub Releases 下载 APK，安装后按桥接界面指引授予所需权限。
+2. 在「连接与绑定」导入已有绑定；已持有有效凭据的用户也可使用「首次连接（已有配对密钥）」。不要分享绑定凭据、配对截图或原始设备日志。
+3. 在「概览」查看连接与电量，「健康」查看同步记录，「设备」管理佩戴和联动设置，「工具」使用闹钟、日程、天气和查找。
 
-### 本版改动
+### 可选的 Root／LSPosed 联动
 
-| 方面 | 上游 | 本版 |
-| --- | --- | --- |
-| OPPO 健康 | 注入 `com.heytap.health` 进程、写入健康数据库 | 移除健康侧 hook 与写入；记录存本机（`data/HealthRecordStore`，独立模式账号为空），应用内「健康数据」页查看；健康存在时可经 `HealthQueueProvider` 读取，不存在也不影响 |
-| 包名 | `io.github.miam1ku.mibandoplusbridge` | `io.github.kylemourn.mibandoplusbridge`，独立 applicationId，可与原版共存 |
-| 闹钟 | hook 时钟日志字符串锚点；读私有 `alarms.db` 映射；1.5 秒时间窗去重回环；只认 ColorOS 包名与 authority | 重写：after hook `AlarmService.onStartCommand`；类名/方法/authority 运行时探测；事件标识 `alarmId:ringEpochSec` 幂等；不读私有数据库 |
-| 手环关闭闹钟 | 只停响，开关不变灰；保留行会导致 5 分钟后自动稍后 | 走时钟自己的关闭入口（反射 `w(boolean)`），一次性闹钟同时把 `alarm` 与 `schedules` 的 `enabled` 置 0、阻止「用完即删」；重复闹钟只停响。先写表再停响，避免行被删 |
-| 手环提醒超时 | 当作「稍后提醒」转发，5 分钟后手机再响一次 | 按「没做决定」处理：只停响、不产生稍后倒计时；手动「稍后提醒」仍完整复刻（两者协议上同一条命令，用 45 秒窗口区分） |
-| 来电 | 接听/挂断后手环停在来电界面；另推「通话中」界面 | 接听、挂断、对方挂断、拒接、静音、通知栏挂断都会让手环界面立即消失；不再推「通话中」；静音判定带基线，系统本来就静音时不误清 |
-| 时钟通道 | Messenger 只宣告一次，模块进程重启后命令丢失 | 自愈：时钟侧收到请求后重新宣告；模块侧排队未发命令并按 2 秒间隔重试 |
-| 测试 | 存在引用已删健康类的失效测试 | 删除失效测试、补齐断言；403 项单测全绿 |
+按功能选择作用域；框架需要支持 libxposed API 102（例如 [Vector](https://github.com/JingMatrix/Vector)）。
 
-## 安装
+| 功能 | 相关宿主包名 |
+| --- | --- |
+| 从小米运动健康导入 | `com.mi.health` |
+| OPPO 设备空间／健康联动 | `com.heytap.mydevices`、`com.heytap.health` |
+| 一加内置天气 | `net.oneplus.weather` |
+| 系统闹钟联动 | `com.coloros.alarmclock` 或 `com.oneplus.deskclock` |
 
-1. 装支持 libxposed API 102 的 LSPosed，启用本模块，作用域勾：`com.oneplus.deskclock`（或 `com.coloros.alarmclock`）、`com.heytap.mydevices`、`com.mi.health`（仅导入绑定需要）。**不需要 `com.heytap.health`**。
-2. 建议在 KernelSU 里授权 root：用于开机自启动、关联启动与后台拉起；不授权也能用，只是被系统冻结后需要手动打开应用。
-3. 打开应用：检查 Root → 导入绑定（从本地数据库读密钥）→ 添加到桥接。
-4. 首次安装或升级后，强停一次时钟应用（或重启手机），让新代码注入。
-5. 通知使用权只影响「通知转发」和「音乐控制」，闹钟与来电不依赖它。
+新包名需要重新启用模块、按需选择作用域，并重启对应宿主。是否能回控闹钟、同步健康或读取系统天气，请以实际设备表现为准。
 
-## 已知限制
+## 遇到问题
 
-- 闹钟回控依赖时钟 App 的内部实现。探测不到宿主时退回「只停响 + 通知转发」，日志里能看到 `CLOCK_HOST_UNRESOLVED`。
-- 已在 OxygenOS 16 / `com.oneplus.deskclock` 实机验证；ColorOS、其他 ROM 未验证。
-- 手环提醒超时与手动「稍后提醒」在协议上是同一条 `op=2` 命令，用时间窗口区分，属于近似判断。
+进「设备 → 集成与诊断」检查连接、模块状态和日志。手动协议采集是调试构建功能。提交公开 Issue 时，请写明桥接版本、系统、型号和复现步骤；不要上传未脱敏日志、原始协议采集、数据库或任何密钥。
 
-## 构建
+## 构建与许可
 
-需要 JDK 21、Android SDK（compileSdk 37）。热重载开发时换一个更大的 versionCode：
+JDK 21、Android SDK 37、Build Tools 36.0.0，使用 Gradle Wrapper 8.13：
 
 ```bash
-./gradlew assembleDebug
-./gradlew assembleDebug -PhotReloadVersionCode=<更大的数>
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-调试日志：`adb logcat -s OplusBandBridge`，或应用内「帮助 → 发送调试日志」。
-
-打 tag（`{versionCode}-{versionName}`，如 `251-2.0.9`）会触发 GitHub Actions 构建并发布 Release；需要先配好签名与 PAT 的 Secrets，见 `.github/workflows/release.yml`。
-
-## 测试环境
-
-构建环境（JDK 21 / SDK 37 / Gradle 8.13）、实测环境（一加 15 + OxygenOS 16 + 欧版时钟 + 手环 10 陶瓷版）、验收清单和日志关键字见 [docs/TESTING.md](docs/TESTING.md)。
-
-## 鸣谢
-
-- [MiaM1ku/Miband-OPlusBridge](https://github.com/MiaM1ku/Miband-OPlusBridge)：本项目的上游。
-- [Gadgetbridge](https://gadgetbridge.org/)：[AstroBox-NG](https://github.com/AstralSightStudios/AstroBox-NG)：协议对照。
-
-## 许可证
-
-AGPL-3.0-or-later，见 `LICENSE`。
+正式版由本仓库的 GitHub Actions 签名构建。见 [NOTICE](NOTICE)、[测试与验收记录](docs/TESTING.md)和 [AGPL-3.0-or-later 许可证](LICENSE)。感谢 [Gadgetbridge](https://gadgetbridge.org/) 与 [AstroBox-NG](https://github.com/AstralSightStudios/AstroBox-NG)。

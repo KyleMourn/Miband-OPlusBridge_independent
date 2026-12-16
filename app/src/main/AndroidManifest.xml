@@ -1,52 +1,75 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:forceQueryable="true">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <permission android:name="${applicationId}.permission.FIND_PHONE"
         android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.FIND_PHONE" />
     <permission android:name="${applicationId}.permission.SET_DND"
         android:protectionLevel="signature" />
     <uses-permission android:name="${applicationId}.permission.SET_DND" />
+    <permission android:name="${applicationId}.permission.READ_PHONE_WEATHER"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.READ_PHONE_WEATHER" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
-    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <queries>
         <package android:name="com.mi.health" />
         <package android:name="com.heytap.mydevices" />
+        <package android:name="com.heytap.health" />
+        <package android:name="com.heytap.speechassist" />
         <package android:name="com.coloros.alarmclock" />
         <package android:name="com.oneplus.deskclock" />
         <package android:name="net.oneplus.weather" />
-        <package android:name="com.coloros.weather.service" />
         <package android:name="com.tencent.mobileqq" />
+        <package android:name="me.weishu.kernelsu" />
+        <package android:name="com.rifsxd.ksunext" />
+        <package android:name="com.topjohnwu.magisk" />
+        <package android:name="me.bmax.apatch" />
+        <package android:name="com.sukisu.ultra" />
+        <package android:name="com.sukisu.nova" />
+        <package android:name="com.resukisu.resukisu" />
+        <package android:name="org.bakasu.bakasu" />
+        <package android:name="com.kowx712.supermanager" />
+        <package android:name="io.github.huskydg.magisk" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VOICE_COMMAND" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.ASSIST" />
+        </intent>
     </queries>
-    <application android:name=".BridgeApplication" android:label="小米手环桥接 independent ver."
+    <application android:name=".BridgeApplication" android:label="@string/app_name"
         android:description="@string/xposed_description" android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.OplusBand"
         android:forceQueryable="true"
         android:supportsRtl="true" android:usesCleartextTraffic="false">
-        <meta-data android:name="xposedscope" android:resource="@array/xposedscope" />
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity android:name=".oplus.OplusHomeActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
@@ -54,12 +77,32 @@
         <activity android:name=".service.BandTileActivity" android:exported="false"
             android:excludeFromRecents="true" android:noHistory="true"
             android:theme="@style/Theme.OplusBand.Tile" />
+        <activity android:name=".oplus.OplusNotifyActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusToolsActivity" android:exported="false" />
+        <activity android:name=".oplus.BridgeAlarmActivity" android:exported="false" />
+        <service android:name=".service.BridgeAlarmRingService" android:exported="false"
+            android:directBootAware="true" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".service.BridgePhoneAlarm$Receiver" android:exported="false" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <activity android:name=".oplus.OplusAppsActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusHealthActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusSleepActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusMetricActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusAdvancedActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusDeviceActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusDisplayActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusMenuActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusWidgetActivity" android:exported="false" />
+        <activity android:name=".oplus.OplusVibrationActivity" android:exported="false" />
         <activity android:name=".DiagnosticActivity" android:exported="false" />
+        <activity android:name=".DeviceLogActivity" android:exported="false" />
         <activity android:name=".LabActivity" android:exported="false" />
 
         <activity android:name=".WeatherActivity" android:exported="false" />
-        <activity android:name=".HealthActivity" android:exported="false" />
-        <activity android:name=".NotificationAppsActivity" android:exported="false" />
         <activity android:name=".integration.BandDetailsActivity" android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -69,7 +112,7 @@
             </intent-filter>
         </activity>
         <service android:name=".service.BandLiveService" android:exported="false"
-            android:foregroundServiceType="connectedDevice" android:stopWithTask="false" />
+            android:foregroundServiceType="connectedDevice|location" android:stopWithTask="false" />
         <service android:name=".service.BandTileService" android:exported="true"
             android:icon="@drawable/ic_qs_band" android:label="手环"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
@@ -80,7 +123,7 @@
                 android:value="true" />
         </service>
         <service android:name=".notify.BandNotificationListener" android:exported="false"
-            android:enabled="true"
+            android:enabled="false"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -101,9 +144,6 @@
             </intent-filter>
             <meta-data android:name="oplus.devicecards.provider" android:resource="@xml/device_center" />
         </provider>
-        <provider android:name=".integration.WeatherSnapshotProvider"
-            android:authorities="${applicationId}.weather"
-            android:exported="true" android:grantUriPermissions="true" />
         <provider android:name=".integration.HealthQueueProvider"
             android:authorities="${applicationId}.health"
             android:exported="true" android:directBootAware="false"
@@ -112,11 +152,15 @@
             android:authorities="${applicationId}.credentials"
             android:exported="true" android:directBootAware="false"
             android:grantUriPermissions="false" />
+        <provider android:name=".integration.HostNotifyProvider"
+            android:authorities="${applicationId}.notify"
+            android:exported="true" android:directBootAware="false"
+            android:grantUriPermissions="false" />
         <provider android:name=".integration.PhoneAlarmProvider"
             android:authorities="${applicationId}.phone-alarm"
-            android:exported="true" android:grantUriPermissions="false" />
-        <receiver android:name=".integration.ClockRelayReceiver" android:exported="true" />
-        <receiver android:name=".integration.WeatherRelayReceiver" android:exported="true" />
+            android:exported="true">
+            <grant-uri-permission android:path="/operation" />
+        </provider>
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.debuglog"
             android:exported="false" android:grantUriPermissions="true">
